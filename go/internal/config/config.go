@@ -29,7 +29,7 @@ type Config struct {
 }
 
 // ItemTypes lists the supported sync targets in display order.
-var ItemTypes = []string{"skills", "agents", "rules", "codex-agents", "notifiers", "templates", "settings", "codex-rules"}
+var ItemTypes = []string{"skills", "agents", "rules", "codex-agents", "antigravity-agents", "notifiers", "templates", "settings", "codex-rules"}
 
 // SourceDir returns the absolute path to the source directory for the given
 // item type (e.g. "skills" → "<root>/skills").

@@ -63,6 +63,7 @@ The tool asks for a **source root** containing your assets.
 ├── agents/           # Agent .md files (platform-specific routing)
 ├── rules/            # Rule .md files
 ├── codex-agents/     # Native Codex custom-agent .toml files → ~/.codex/agents/
+├── antigravity-agents/ # agy subagent .md files (agy tool names) → ~/.gemini/config/agents/
 ├── notifiers/        # Executable Claude/Codex notifier programs → ~/.local/bin/
 ├── templates/modules/<id>/
 │   ├── module.md     # Metadata + shared system prompt
@@ -94,7 +95,7 @@ Choose one or more platforms to sync to:
 ### 3. Scope & Item Selection
 
 1.  **Scope**: Choose **User scope** (global) or **Project scope** (current directory).
-2.  **Item Type**: Choose what to sync (`skills`, `agents`, `rules`, `codex-agents`, `notifiers`, `templates`, or `settings`).
+2.  **Item Type**: Choose what to sync (`skills`, `agents`, `rules`, `codex-agents`, `antigravity-agents`, `notifiers`, `templates`, or `settings`).
 
 ### 4. Template Builder (Special Case)
 
@@ -117,7 +118,7 @@ Sources without `templates/modules/` continue to use the legacy
 
 ### 5. Tree Selection & Sync
 
-For `skills`, `agents`, `rules`, `codex-agents`, and `notifiers`, use the interactive TUI to pick items. The tool will then:
+For `skills`, `agents`, `rules`, `codex-agents`, `antigravity-agents`, and `notifiers`, use the interactive TUI to pick items. The tool will then:
 - Create symlinks in the target directories.
 - Use absolute paths in output for clear visibility.
 
@@ -255,12 +256,21 @@ Paths below are for **User scope**. In **Project scope**, Antigravity routes all
 items under the workspace root `./.agents/` (e.g. `./.agents/skills`), matching
 `agy`'s workspace discovery.
 
-> **Known limitation:** Antigravity and Codex do not load shared Markdown persona
-> `agents` — those are only consumed by Claude and Opencode. Selecting
-> `agents` for Antigravity/Codex creates links the tool reports as synced but
-> those platforms ignore them. Native Codex custom agents use standalone TOML
-> definitions instead; put them under `codex-agents/` to sync them exclusively
-> to `~/.codex/agents/` (user scope) or `./.codex/agents/` (project scope).
+> **Known limitation:** Codex does not load shared Markdown persona `agents` —
+> those are consumed by Claude and Opencode. Selecting `agents` for Codex
+> creates links the tool reports as synced but Codex ignores them. Native Codex
+> custom agents use standalone TOML definitions instead; put them under
+> `codex-agents/` to sync them exclusively to `~/.codex/agents/` (user scope)
+> or `./.codex/agents/` (project scope).
+>
+> Antigravity does not receive `agents`: Claude persona agents list Claude tool
+> names, and an unknown tool name can hang an `agy` subagent. Put agy-native
+> definitions (agy tool names such as `read_file`, `run_command`) under
+> `antigravity-agents/`; they link flat to `~/.gemini/config/agents/<name>.md`
+> (user) or `./.agents/agents/` (project), the only depth `agy` scans. Skills are
+> also linked flat for Antigravity (`~/.gemini/config/skills/<name>`); refresh
+> migrates older nested links. Links left by earlier versions under
+> `~/.gemini/config/agents/<group>/` are not loaded by `agy` and can be removed.
 >
 > **Known limitation:** Antigravity user-scope `rules` are synced to
 > `~/.gemini/config/rules`, but `agy` documents global rules as a single
@@ -271,7 +281,7 @@ items under the workspace root `./.agents/` (e.g. `./.agents/skills`), matching
 | Platform | Skills Path | Agent/Rule Path | Config File |
 | --- | --- | --- | --- |
 | **Claude** | `~/.claude/skills` | `~/.claude/agents` | `CLAUDE.md` |
-| **Antigravity** | `~/.gemini/config/skills` | `~/.gemini/config/agents` | `GEMINI.md` |
+| **Antigravity** | `~/.gemini/config/skills` | `~/.gemini/config/agents` (`antigravity-agents` only) | `GEMINI.md` |
 | **Codex** | `~/.agents/skills` | `~/.codex/agents` | `AGENTS.md` |
 | **Opencode** | `~/.config/opencode/skills` | `~/.config/opencode/agents` | `AGENTS.md` |
 
