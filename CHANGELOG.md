@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- `antigravity-agents` item type: links agy-native subagent Markdown files flat
+  into `~/.gemini/config/agents/` (user) or `./.agents/agents/` (project).
+
 - Module-based instruction policy assembly with persistent user- and
   project-scope manifests, per-module descriptions/defaults/order, and automatic
   platform overlays.
@@ -16,6 +19,10 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Antigravity skills are linked one level deep by basename, the only depth
+  `agy` discovers; refresh migrates existing nested links.
+- Markdown persona `agents` are no longer routed to Antigravity, whose
+  subagents need agy tool names.
 - Project policy builds now use common module bodies only, with `AGENTS.md` as
   the canonical file and a regular `CLAUDE.md` containing `@AGENTS.md`.
 

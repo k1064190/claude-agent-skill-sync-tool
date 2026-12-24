@@ -49,6 +49,19 @@ func PlatformDestDir(platform Platform, scope Scope, itemType string) string {
 		itemType = "agents"
 	}
 
+	// Antigravity (agy) subagents are Markdown too, but they need agy tool
+	// names; Claude persona agents list Claude tools, which can hang an agy
+	// subagent. Route the ported definitions to Antigravity only, and keep the
+	// Claude-format "agents" type away from it.
+	if itemType == "antigravity-agents" {
+		if platform != PlatformAntigravity {
+			return ""
+		}
+		itemType = "agents"
+	} else if itemType == "agents" && platform == PlatformAntigravity {
+		return ""
+	}
+
 	isTemplate := false
 	if itemType == "templates" {
 		itemType = ""
@@ -136,9 +149,10 @@ func PlatformDestDir(platform Platform, scope Scope, itemType string) string {
 }
 
 // DestItemName returns the mapper from a source-relative item path to its path
-// under PlatformDestDir. Claude Code only discovers skills one level deep
-// (<dir>/skills/<name>/SKILL.md), so nested Claude skills are linked by
-// basename; every other platform and item type keeps the relative path.
+// under PlatformDestDir. Claude Code and Antigravity only discover skills one
+// level deep (<dir>/skills/<name>/SKILL.md), and Antigravity loads subagents
+// only from <dir>/agents/<name>.md, so those items are linked by basename;
+// every other platform and item type keeps the relative path.
 //
 // Args:
 //
@@ -149,7 +163,9 @@ func PlatformDestDir(platform Platform, scope Scope, itemType string) string {
 //
 //	destName (func(string) string): Destination path mapper.
 func DestItemName(platform Platform, itemType string) func(string) string {
-	if platform == PlatformClaude && itemType == "skills" {
+	switch {
+	case itemType == "skills" && (platform == PlatformClaude || platform == PlatformAntigravity),
+		itemType == "antigravity-agents" && platform == PlatformAntigravity:
 		return filepath.Base
 	}
 	return func(item string) string { return item }

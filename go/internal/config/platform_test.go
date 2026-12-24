@@ -25,6 +25,8 @@ func TestPlatformDestDir(t *testing.T) {
 		{PlatformAntigravity, ScopeProject, "rules", filepath.Join(".agents", "rules")},
 		{PlatformCodex, ScopeProject, "agents", filepath.Join(".codex", "agents")},
 		{PlatformCodex, ScopeUser, "codex-agents", filepath.Join(".codex", "agents")},
+		{PlatformAntigravity, ScopeUser, "antigravity-agents", filepath.Join(".gemini", "config", "agents")},
+		{PlatformAntigravity, ScopeProject, "antigravity-agents", filepath.Join(".agents", "agents")},
 		{PlatformCodex, ScopeProject, "codex-agents", filepath.Join(".codex", "agents")},
 		{PlatformClaude, ScopeUser, "notifiers", filepath.Join(".local", "bin")},
 		{PlatformCodex, ScopeUser, "notifiers", filepath.Join(".local", "bin")},
@@ -84,8 +86,17 @@ func TestPlatformDestDirCodexAgentsRejectsOtherPlatforms(t *testing.T) {
 
 func TestDestItemName(t *testing.T) {
 	nested := filepath.Join("group", "skill")
-	if got := DestItemName(PlatformClaude, "skills")(nested); got != "skill" {
-		t.Errorf("Claude skills: got %q; want %q", got, "skill")
+	for _, c := range []struct {
+		platform Platform
+		itemType string
+	}{
+		{PlatformClaude, "skills"},
+		{PlatformAntigravity, "skills"},
+		{PlatformAntigravity, "antigravity-agents"},
+	} {
+		if got := DestItemName(c.platform, c.itemType)(nested); got != "skill" {
+			t.Errorf("%s %s: got %q; want %q", c.platform, c.itemType, got, "skill")
+		}
 	}
 	for _, c := range []struct {
 		platform Platform
@@ -93,11 +104,24 @@ func TestDestItemName(t *testing.T) {
 	}{
 		{PlatformClaude, "agents"},
 		{PlatformCodex, "skills"},
-		{PlatformAntigravity, "skills"},
 		{PlatformOpencode, "skills"},
 	} {
 		if got := DestItemName(c.platform, c.itemType)(nested); got != nested {
 			t.Errorf("%s %s: got %q; want %q", c.platform, c.itemType, got, nested)
 		}
+	}
+}
+
+func TestAntigravityAgentsRouting(t *testing.T) {
+	for _, platform := range []Platform{PlatformClaude, PlatformCodex, PlatformOpencode} {
+		if got := PlatformDestDir(platform, ScopeUser, "antigravity-agents"); got != "" {
+			t.Errorf("PlatformDestDir(%v, ScopeUser, antigravity-agents) = %q; want empty", platform, got)
+		}
+	}
+	if got := PlatformDestDir(PlatformAntigravity, ScopeUser, "agents"); got != "" {
+		t.Errorf("PlatformDestDir(Antigravity, ScopeUser, agents) = %q; want empty", got)
+	}
+	if got := PlatformDestDir(PlatformClaude, ScopeUser, "agents"); got == "" {
+		t.Error("Claude agents destination must stay set")
 	}
 }
